@@ -16,13 +16,18 @@
           "requireMention": {
             "type": "boolean",
             "description": "Answer only messages that mention the bot (default true)."
+          },
+          "threadFollowUps": {
+            "type": "boolean",
+            "description": "In a thread the bot was mentioned or answered in, answer the replies without a new mention (default true)."
           }
         }
       },
       "uiHints": {
         "apiUrl": { "label": "Natsumi API address" },
         "token": { "label": "Bot token", "sensitive": true },
-        "requireMention": { "label": "Answer only when mentioned" }
+        "requireMention": { "label": "Answer only when mentioned" },
+        "threadFollowUps": { "label": "Answer follow-ups in its threads" }
       }
     }
   }

@@ -23,11 +23,25 @@ export interface ChannelDeliveryResult {
   visibleReplySent?: boolean;
 }
 
+export type InboundImplicitMentionKind = 'reply_to_bot' | 'quoted_bot' | 'bot_thread_participant' | 'native';
+
 export interface InboundMentionDecision {
   effectiveWasMentioned: boolean;
   shouldSkip: boolean;
   implicitMention: boolean;
+  matchedImplicitMentionKinds: InboundImplicitMentionKind[];
   shouldBypassMention: boolean;
+}
+
+/** OpenClaw calls `start` when the agent begins and again every `keepaliveIntervalMs`, `stop` at the end. */
+export interface CreateTypingCallbacksParams {
+  start: () => Promise<void>;
+  stop?: () => Promise<void>;
+  onStartError: (err: unknown) => void;
+  onStopError?: (err: unknown) => void;
+  keepaliveIntervalMs?: number;
+  maxConsecutiveFailures?: number;
+  maxDurationMs?: number;
 }
 
 export interface ResolvedAgentRoute {
@@ -54,10 +68,16 @@ export interface PluginRuntime {
     };
     mentions: {
       resolveInboundMentionDecision(params: {
-        facts: { canDetectMention: boolean; wasMentioned: boolean; hasAnyMention?: boolean };
+        facts: {
+          canDetectMention: boolean;
+          wasMentioned: boolean;
+          hasAnyMention?: boolean;
+          implicitMentionKinds?: readonly InboundImplicitMentionKind[];
+        };
         policy: {
           isGroup: boolean;
           requireMention: boolean;
+          allowedImplicitMentionKinds?: readonly InboundImplicitMentionKind[];
           allowTextCommands: boolean;
           hasControlCommand: boolean;
           commandAuthorized: boolean;
@@ -96,6 +116,7 @@ export interface PluginRuntime {
         messageId?: string;
         route: { agentId: string; sessionKey: string };
         ctxPayload: FinalizedMsgContext;
+        replyPipeline?: { typing?: CreateTypingCallbacksParams };
         delivery: {
           deliver: (payload: ReplyPayload, info: unknown) => Promise<ChannelDeliveryResult | void>;
           onError?: (err: unknown, info: { kind: string }) => void;

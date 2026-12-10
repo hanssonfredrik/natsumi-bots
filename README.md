@@ -31,11 +31,28 @@ Licensed Apache-2.0. This repository is a copy made from Natsumi's own, where th
        token: "natsumi_bot_...",
        // Answer only messages that mention the bot (the default).
        requireMention: true,
+       // Answer follow-ups in the bot's threads without a new mention (the default).
+       threadFollowUps: true,
      },
    }
    ```
    Keep the token out of files under version control and off command lines.
 5. Restart OpenClaw, then mention the bot in the channel. The answer comes in that message's thread. Each thread is its own agent session.
+
+## Follow-ups in a thread
+
+Once the bot takes part in a thread, people can go on talking to it there without mentioning it again. It takes part in a thread when:
+
+- the thread's first message mentions the bot, or the bot wrote it, or
+- someone mentioned the bot in a reply there, or the bot answered there. From then on it gets the replies after that one, not the earlier ones.
+
+This works at both reading levels. At **Reads every message** the bot still answers only in its own threads, never every message in the channel. Keep `requireMention` on: it is what keeps the bot quiet everywhere else.
+
+If people talk to each other in the bot's thread, each reply gets an answer. In channels where that is a problem, turn follow-ups off with `threadFollowUps: false`; the bot then answers only when mentioned.
+
+## "Working…" while the agent answers
+
+While the agent works on an answer, the thread shows "Helper is working…" to the channel's people. The plugin uses OpenClaw's typing indicator for this and repeats it every 5 seconds; Natsumi stops showing it 10 seconds after the last repeat, when the answer arrives, or after 2 minutes. OpenClaw's `typingMode` decides when it starts, and `typingMode: "never"` turns it off.
 
 ## What the agent can and cannot see
 

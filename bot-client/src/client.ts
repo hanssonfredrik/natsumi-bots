@@ -5,7 +5,14 @@ import { randomUUID } from 'node:crypto';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Code, ConnectError, createClient, type Client, type Interceptor, type Transport } from '@connectrpc/connect';
 import { createConnectTransport } from '@connectrpc/connect-node';
-import { BotService, MessageKind, MessageService, ServerFrameSchema } from './proto';
+import {
+  BotAccessLevel,
+  BotService,
+  BotWorkingState,
+  MessageKind,
+  MessageService,
+  ServerFrameSchema,
+} from './proto';
 import WebSocket from 'ws';
 
 /** One message the bot may read, as the handler gets it. */
@@ -21,7 +28,23 @@ export interface BotMessage {
   text: string;
   /** Whether it mentions this bot. */
   mentionsMe: boolean;
+  /**
+   * A reply in a thread the bot takes part in: its first message mentions the bot or is the bot's, or the
+   * bot was mentioned or answered there before (BOT-12). An adapter may treat it as a mention, so people
+   * can follow up without naming the bot again. Always false at the top level.
+   */
+  inMyThread: boolean;
 }
+
+/** What the bot shows it is doing in a thread (`BotClient.working`). */
+export type WorkingState = 'working' | 'searching' | 'writing' | 'off';
+
+const WORKING_STATES: Record<WorkingState, BotWorkingState> = {
+  working: BotWorkingState.WORKING,
+  searching: BotWorkingState.SEARCHING,
+  writing: BotWorkingState.WRITING,
+  off: BotWorkingState.OFF,
+};
 
 /** What to post in the message's thread, or nothing. */
 export type BotHandler = (
@@ -54,6 +77,10 @@ export interface BotClientOptions {
 
 interface Channel {
   name: string;
+  /** "Reads messages that mention it": the server sends only replies in its threads (BOT-06, BOT-12). */
+  mentionsOnly: boolean;
+  /** Threads by root seq: whether the bot takes part, as far as it knows; the oldest go first. */
+  threads: Map<bigint, boolean>;
   cursor: bigint;
   /** A sync in progress, and whether another hint came while it ran. */
   running: Promise<void> | null;
@@ -62,6 +89,10 @@ interface Channel {
 
 /** The largest answer the server takes (BOT-06: the limits of a person's message). */
 const MAX_TEXT = 40_000;
+/** Threads remembered per channel; an older one is looked up again when it comes back. */
+const MAX_THREADS = 500;
+/** Replies read to learn whether the bot takes part in a thread it has not seen yet. */
+const THREAD_LOOKUP = 200;
 
 export class BotClient {
   readonly #messages: Client<typeof MessageService>;
@@ -126,15 +157,56 @@ export class BotClient {
         content: { case: 'body', value: body },
         threadRootSeq: threadRootSeq ?? undefined,
       });
+    let seq: bigint;
     try {
-      return (await send()).seq;
+      seq = (await send()).seq;
     } catch (err) {
       const wait = retryAfterMs(err);
       if (wait === null) throw err;
       this.#log('Sending too fast; waiting before one more try.');
       await sleep(wait);
-      return (await send()).seq;
+      seq = (await send()).seq;
     }
+    // It answered there, so it takes part in that thread, or in the one under its own new message.
+    const ch = this.#channels.get(conversationId);
+    if (ch) remember(ch, threadRootSeq ?? seq, true);
+    return seq;
+  }
+
+  /**
+   * Shows the channel's people that the bot is working on an answer in a thread (BOT-13): "working",
+   * "searching" or "writing", in Natsumi's words, or "off". The apps drop it after 10 seconds, so call it
+   * again about every 5 while the work goes on; posting in the thread clears it. The server takes one
+   * call per 3 seconds per thread, and none once the thread has been quiet for 2 minutes.
+   */
+  async working(conversationId: string, threadRootSeq: bigint, state: WorkingState): Promise<void> {
+    await this.#me.setWorking({ conversationId, threadRootSeq, state: WORKING_STATES[state] });
+  }
+
+  /** Whether a reply is in a thread the bot takes part in (`BotMessage.inMyThread`). */
+  async #inMyThread(conversationId: string, ch: Channel, rootSeq: bigint, beforeSeq: bigint): Promise<boolean> {
+    // The server hands a bot at "Reads messages that mention it" only replies in its own threads.
+    if (ch.mentionsOnly) return true;
+    const known = ch.threads.get(rootSeq);
+    if (known !== undefined) return known;
+    let mine = false;
+    try {
+      const t = await this.#messages.listThread({ conversationId, rootSeq, limit: THREAD_LOOKUP });
+      mine = [t.root, ...t.replies].some(
+        (m) => m !== undefined && m.seq < beforeSeq && this.#takesPart(m.authorUserId, m.content),
+      );
+    } catch {
+      // Not readable: not its thread.
+    }
+    remember(ch, rootSeq, mine);
+    return mine;
+  }
+
+  #takesPart(authorId: string, content: { case: string | undefined; value?: unknown }): boolean {
+    return (
+      authorId === this.#botId ||
+      (content.case === 'body' && typeof content.value === 'string' && content.value.includes(`<@${this.#botId}>`))
+    );
   }
 
   /** The channels and the bot's id; new channels start at their newest message. */
@@ -145,8 +217,11 @@ export class BotClient {
     for (const c of mine.channels) {
       now.add(c.conversationId);
       const known = this.#channels.get(c.conversationId);
+      const mentionsOnly = c.accessLevel === BotAccessLevel.MENTIONS;
       if (known) {
         known.name = c.name;
+        if (known.mentionsOnly !== mentionsOnly) known.threads.clear();
+        known.mentionsOnly = mentionsOnly;
         continue;
       }
       // On the first start, never answer what was there before: begin at the newest message it may read.
@@ -158,7 +233,14 @@ export class BotClient {
         const newest = await this.#messages.listHistory({ conversationId: c.conversationId, beforeSeq: 0n, limit: 1 });
         cursor = newest.messages[0]?.seq ?? 0n;
       }
-      this.#channels.set(c.conversationId, { name: c.name, cursor, running: null, again: false });
+      this.#channels.set(c.conversationId, {
+        name: c.name,
+        mentionsOnly,
+        threads: new Map(),
+        cursor,
+        running: null,
+        again: false,
+      });
     }
     for (const id of [...this.#channels.keys()]) if (!now.has(id)) this.#drop(id);
     if (first) this.#log(`Signed in, in ${this.#channels.size} channel(s).`);
@@ -261,17 +343,26 @@ export class BotClient {
       for (const m of page.messages) {
         if (m.seq > ch.cursor) ch.cursor = m.seq;
         if (m.kind !== MessageKind.APP || m.deleted || m.content.case !== 'body') continue;
+        const root = m.threadRootSeq ?? null;
+        const mentionsMe = m.content.value.includes(`<@${this.#botId}>`);
+        // Asked before a mention or its own message marks the thread, so that one message never counts
+        // itself as a follow-up.
+        const inMyThread = root !== null && (await this.#inMyThread(conversationId, ch, root, m.seq));
+        // A thread starts with its own message or a mention of it, and opens with its own answer or a
+        // mention in a reply.
+        if (m.authorUserId === this.#botId || mentionsMe) remember(ch, root ?? m.seq, true);
         // Never its own message, and never another bot's (the server sends none; this holds anyway).
         if (m.authorUserId === this.#botId || bots.has(m.authorUserId)) continue;
         const message: BotMessage = {
           conversationId,
           channelName: ch.name,
           seq: m.seq,
-          threadRootSeq: m.threadRootSeq ?? null,
+          threadRootSeq: root,
           authorId: m.authorUserId,
           authorName: names.get(m.authorUserId) ?? '',
           text: m.content.value,
-          mentionsMe: m.content.value.includes(`<@${this.#botId}>`),
+          mentionsMe,
+          inMyThread,
         };
         let answer: string | null | undefined | void;
         try {
@@ -292,6 +383,14 @@ export class BotClient {
       if (!page.hasMore || ch.cursor === from) return;
     }
   }
+}
+
+/** Notes a thread's standing, keeping at most MAX_THREADS per channel; once it takes part, it stays so. */
+function remember(ch: Channel, rootSeq: bigint, mine: boolean): void {
+  const was = ch.threads.get(rootSeq);
+  ch.threads.delete(rootSeq);
+  ch.threads.set(rootSeq, mine || was === true);
+  if (ch.threads.size > MAX_THREADS) ch.threads.delete(ch.threads.keys().next().value!);
 }
 
 /** `/ws` beside the API: https://host/api becomes wss://host/ws, as Caddy serves it. */

@@ -14,10 +14,18 @@ export interface NatsumiAccount {
    * or keep; it is read again when the account starts (resolveToken). */
   hasToken: boolean;
   requireMention: boolean;
+  /** A reply in a thread the bot takes part in counts as a mention (BOT-12); on unless set to false. */
+  threadFollowUps: boolean;
   enabled: boolean;
 }
 
-type Section = { enabled?: unknown; apiUrl?: unknown; token?: unknown; requireMention?: unknown };
+type Section = {
+  enabled?: unknown;
+  apiUrl?: unknown;
+  token?: unknown;
+  requireMention?: unknown;
+  threadFollowUps?: unknown;
+};
 
 /** `channels.natsumi` from OpenClaw's config; the token may come from NATSUMI_BOT_TOKEN instead. */
 export function resolveAccount(
@@ -31,6 +39,7 @@ export function resolveAccount(
     apiUrl: typeof s.apiUrl === 'string' ? s.apiUrl : (env.NATSUMI_API_URL ?? ''),
     hasToken: resolveToken(cfg, env) !== '',
     requireMention: s.requireMention !== false,
+    threadFollowUps: s.threadFollowUps !== false,
     enabled: s.enabled !== false,
   };
 }
@@ -46,7 +55,7 @@ export function textForAgent(m: BotMessage, botId: string): string {
   return m.text.split(`<@${botId}>`).join('').trim();
 }
 
-type ClientFactory = (options: BotClientOptions) => Pick<BotClient, 'start' | 'stop' | 'post' | 'botId'>;
+type ClientFactory = (options: BotClientOptions) => Pick<BotClient, 'start' | 'stop' | 'post' | 'working' | 'botId'>;
 
 /**
  * The plugin. `runtime` is the host's, set when OpenClaw loads the entry; `makeClient` is the bot client,
@@ -66,12 +75,20 @@ export function createNatsumiPlugin(
     client: ReturnType<ClientFactory>,
     m: BotMessage,
   ): Promise<void> {
+    // A follow-up in a thread the bot takes part in counts as a mention, as OpenClaw's Slack channel does,
+    // unless `threadFollowUps` is false (BOT-12).
+    const followUps = account.threadFollowUps ? (['bot_thread_participant'] as const) : [];
     const decision = rt.channel.mentions.resolveInboundMentionDecision({
-      facts: { canDetectMention: true, wasMentioned: m.mentionsMe },
+      facts: {
+        canDetectMention: true,
+        wasMentioned: m.mentionsMe,
+        implicitMentionKinds: m.inMyThread ? followUps : [],
+      },
       // Natsumi channels are group conversations; text commands are not offered to channel members.
       policy: {
         isGroup: true,
         requireMention: account.requireMention,
+        allowedImplicitMentionKinds: followUps,
         allowTextCommands: false,
         hasControlCommand: false,
         commandAuthorized: false,
@@ -124,6 +141,19 @@ export function createNatsumiPlugin(
       messageId: m.seq.toString(),
       route: { agentId: route.agentId, sessionKey: route.sessionKey },
       ctxPayload,
+      // "Helper is working…" in the thread while the agent runs (BOT-13). OpenClaw repeats start every
+      // 5 seconds, within the server's one call per 3 seconds, and gives up after the server's 2 minutes.
+      // A refused or failed call only means no indicator: never logged, never an error for the person.
+      replyPipeline: {
+        typing: {
+          start: () => client.working(m.conversationId, BigInt(root), 'working'),
+          stop: () => client.working(m.conversationId, BigInt(root), 'off'),
+          onStartError: () => {},
+          onStopError: () => {},
+          keepaliveIntervalMs: 5_000,
+          maxDurationMs: 120_000,
+        },
+      },
       delivery: {
         // Text only: a bot posts no files (BOT-06).
         deliver: async (payload) => {

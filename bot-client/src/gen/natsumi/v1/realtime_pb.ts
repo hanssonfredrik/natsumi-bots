@@ -4,13 +4,15 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { BotWorkingState } from "./common_pb";
+import { file_natsumi_v1_common } from "./common_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file natsumi/v1/realtime.proto.
  */
 export const file_natsumi_v1_realtime: GenFile = /*@__PURE__*/
-  fileDesc("ChluYXRzdW1pL3YxL3JlYWx0aW1lLnByb3RvEgpuYXRzdW1pLnYxIpIGCgtTZXJ2ZXJGcmFtZRIiCgVoZWxsbxgBIAEoCzIRLm5hdHN1bWkudjEuSGVsbG9IABI3ChBtZXNzYWdlX2FwcGVuZGVkGAIgASgLMhsubmF0c3VtaS52MS5NZXNzYWdlQXBwZW5kZWRIABI/ChRjb252ZXJzYXRpb25fY2hhbmdlZBgDIAEoCzIfLm5hdHN1bWkudjEuQ29udmVyc2F0aW9uQ2hhbmdlZEgAEjsKEm5vdGlmaWNhdGlvbl9hZGRlZBgEIAEoCzIdLm5hdHN1bWkudjEuTm90aWZpY2F0aW9uQWRkZWRIABIrCgpyZWFkX21vdmVkGAUgASgLMhUubmF0c3VtaS52MS5SZWFkTW92ZWRIABIvCgx1c2VyX2NoYW5nZWQYBiABKAsyFy5uYXRzdW1pLnYxLlVzZXJDaGFuZ2VkSAASOQoRd2VsY29tZV9hdmFpbGFibGUYCCABKAsyHC5uYXRzdW1pLnYxLldlbGNvbWVBdmFpbGFibGVIABI2ChBrZXlfcGFja2FnZXNfbG93GAkgASgLMhoubmF0c3VtaS52MS5LZXlQYWNrYWdlc0xvd0gAEjUKD2RldmljZXNfY2hhbmdlZBgKIAEoCzIaLm5hdHN1bWkudjEuRGV2aWNlc0NoYW5nZWRIABI3ChBjb250YWN0c19jaGFuZ2VkGAsgASgLMhsubmF0c3VtaS52MS5Db250YWN0c0NoYW5nZWRIABI1Cg9pbnZpdGVzX2NoYW5nZWQYDCABKAsyGi5uYXRzdW1pLnYxLkludml0ZXNDaGFuZ2VkSAASQAoVcmVhZF9yZWNlaXB0c19jaGFuZ2VkGA0gASgLMh8ubmF0c3VtaS52MS5SZWFkUmVjZWlwdHNDaGFuZ2VkSAASEAoGc2lnbmFsGA4gASgMSAASOgoSZ3JvdXBfY2FsbF9jaGFuZ2VkGA8gASgLMhwubmF0c3VtaS52MS5Hcm91cENhbGxDaGFuZ2VkSABCBwoFZnJhbWVKBAgHEAhSEXNpZ25faW5fcmVxdWVzdGVkIisKEEdyb3VwQ2FsbENoYW5nZWQSFwoPY29udmVyc2F0aW9uX2lkGAEgASgJIi4KE1JlYWRSZWNlaXB0c0NoYW5nZWQSFwoPY29udmVyc2F0aW9uX2lkGAEgASgJIhAKDkludml0ZXNDaGFuZ2VkIhEKD0NvbnRhY3RzQ2hhbmdlZCIrChBXZWxjb21lQXZhaWxhYmxlEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCSIjCg5LZXlQYWNrYWdlc0xvdxIRCglkZXZpY2VfaWQYASABKAkiaQoORGV2aWNlc0NoYW5nZWQSKAoGY2hhbmdlGAEgASgOMhgubmF0c3VtaS52MS5EZXZpY2VDaGFuZ2USEQoJZGV2aWNlX2lkGAIgASgJEhoKEmRldmljZV9saXN0X25lZWRlZBgDIAEoCCIeCgtVc2VyQ2hhbmdlZBIPCgd1c2VyX2lkGAEgASgJIhgKBUhlbGxvEg8KB3VzZXJfaWQYASABKAkiNwoPTWVzc2FnZUFwcGVuZGVkEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRILCgNzZXEYAiABKAMiLgoTQ29udmVyc2F0aW9uQ2hhbmdlZBIXCg9jb252ZXJzYXRpb25faWQYASABKAkiLAoRTm90aWZpY2F0aW9uQWRkZWQSFwoPbm90aWZpY2F0aW9uX2lkGAEgASgJIjYKCVJlYWRNb3ZlZBIXCg9jb252ZXJzYXRpb25faWQYASABKAkSEAoIcmVhZF9zZXEYAiABKAMqfwoMRGV2aWNlQ2hhbmdlEh0KGURFVklDRV9DSEFOR0VfVU5TUEVDSUZJRUQQABIaChZERVZJQ0VfQ0hBTkdFX0FQUFJPVkVEEAESGQoVREVWSUNFX0NIQU5HRV9SRVZPS0VEEAISGQoVREVWSUNFX0NIQU5HRV9FWFBJUkVEEANiBnByb3RvMw");
+  fileDesc("ChluYXRzdW1pL3YxL3JlYWx0aW1lLnByb3RvEgpuYXRzdW1pLnYxIsEGCgtTZXJ2ZXJGcmFtZRIiCgVoZWxsbxgBIAEoCzIRLm5hdHN1bWkudjEuSGVsbG9IABI3ChBtZXNzYWdlX2FwcGVuZGVkGAIgASgLMhsubmF0c3VtaS52MS5NZXNzYWdlQXBwZW5kZWRIABI/ChRjb252ZXJzYXRpb25fY2hhbmdlZBgDIAEoCzIfLm5hdHN1bWkudjEuQ29udmVyc2F0aW9uQ2hhbmdlZEgAEjsKEm5vdGlmaWNhdGlvbl9hZGRlZBgEIAEoCzIdLm5hdHN1bWkudjEuTm90aWZpY2F0aW9uQWRkZWRIABIrCgpyZWFkX21vdmVkGAUgASgLMhUubmF0c3VtaS52MS5SZWFkTW92ZWRIABIvCgx1c2VyX2NoYW5nZWQYBiABKAsyFy5uYXRzdW1pLnYxLlVzZXJDaGFuZ2VkSAASOQoRd2VsY29tZV9hdmFpbGFibGUYCCABKAsyHC5uYXRzdW1pLnYxLldlbGNvbWVBdmFpbGFibGVIABI2ChBrZXlfcGFja2FnZXNfbG93GAkgASgLMhoubmF0c3VtaS52MS5LZXlQYWNrYWdlc0xvd0gAEjUKD2RldmljZXNfY2hhbmdlZBgKIAEoCzIaLm5hdHN1bWkudjEuRGV2aWNlc0NoYW5nZWRIABI3ChBjb250YWN0c19jaGFuZ2VkGAsgASgLMhsubmF0c3VtaS52MS5Db250YWN0c0NoYW5nZWRIABI1Cg9pbnZpdGVzX2NoYW5nZWQYDCABKAsyGi5uYXRzdW1pLnYxLkludml0ZXNDaGFuZ2VkSAASQAoVcmVhZF9yZWNlaXB0c19jaGFuZ2VkGA0gASgLMh8ubmF0c3VtaS52MS5SZWFkUmVjZWlwdHNDaGFuZ2VkSAASEAoGc2lnbmFsGA4gASgMSAASOgoSZ3JvdXBfY2FsbF9jaGFuZ2VkGA8gASgLMhwubmF0c3VtaS52MS5Hcm91cENhbGxDaGFuZ2VkSAASLQoLYm90X3dvcmtpbmcYECABKAsyFi5uYXRzdW1pLnYxLkJvdFdvcmtpbmdIAEIHCgVmcmFtZUoECAcQCFIRc2lnbl9pbl9yZXF1ZXN0ZWQifwoKQm90V29ya2luZxIXCg9jb252ZXJzYXRpb25faWQYASABKAkSFwoPdGhyZWFkX3Jvb3Rfc2VxGAIgASgDEhMKC2JvdF91c2VyX2lkGAMgASgJEioKBXN0YXRlGAQgASgOMhsubmF0c3VtaS52MS5Cb3RXb3JraW5nU3RhdGUiKwoQR3JvdXBDYWxsQ2hhbmdlZBIXCg9jb252ZXJzYXRpb25faWQYASABKAkiLgoTUmVhZFJlY2VpcHRzQ2hhbmdlZBIXCg9jb252ZXJzYXRpb25faWQYASABKAkiEAoOSW52aXRlc0NoYW5nZWQiEQoPQ29udGFjdHNDaGFuZ2VkIisKEFdlbGNvbWVBdmFpbGFibGUSFwoPY29udmVyc2F0aW9uX2lkGAEgASgJIiMKDktleVBhY2thZ2VzTG93EhEKCWRldmljZV9pZBgBIAEoCSJpCg5EZXZpY2VzQ2hhbmdlZBIoCgZjaGFuZ2UYASABKA4yGC5uYXRzdW1pLnYxLkRldmljZUNoYW5nZRIRCglkZXZpY2VfaWQYAiABKAkSGgoSZGV2aWNlX2xpc3RfbmVlZGVkGAMgASgIIh4KC1VzZXJDaGFuZ2VkEg8KB3VzZXJfaWQYASABKAkiGAoFSGVsbG8SDwoHdXNlcl9pZBgBIAEoCSI3Cg9NZXNzYWdlQXBwZW5kZWQSFwoPY29udmVyc2F0aW9uX2lkGAEgASgJEgsKA3NlcRgCIAEoAyIuChNDb252ZXJzYXRpb25DaGFuZ2VkEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCSIsChFOb3RpZmljYXRpb25BZGRlZBIXCg9ub3RpZmljYXRpb25faWQYASABKAkiNgoJUmVhZE1vdmVkEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRIQCghyZWFkX3NlcRgCIAEoAyp/CgxEZXZpY2VDaGFuZ2USHQoZREVWSUNFX0NIQU5HRV9VTlNQRUNJRklFRBAAEhoKFkRFVklDRV9DSEFOR0VfQVBQUk9WRUQQARIZChVERVZJQ0VfQ0hBTkdFX1JFVk9LRUQQAhIZChVERVZJQ0VfQ0hBTkdFX0VYUElSRUQQA2IGcHJvdG8z", [file_natsumi_v1_common]);
 
 /**
  * Binary frames sent from the API to clients over the WebSocket at /ws.
@@ -110,6 +112,12 @@ export type ServerFrame = Message<"natsumi.v1.ServerFrame"> & {
      */
     value: GroupCallChanged;
     case: "groupCallChanged";
+  } | {
+    /**
+     * @generated from field: natsumi.v1.BotWorking bot_working = 16;
+     */
+    value: BotWorking;
+    case: "botWorking";
   } | { case: undefined; value?: undefined };
 };
 
@@ -119,6 +127,42 @@ export type ServerFrame = Message<"natsumi.v1.ServerFrame"> & {
  */
 export const ServerFrameSchema: GenMessage<ServerFrame> = /*@__PURE__*/
   messageDesc(file_natsumi_v1_realtime, 0);
+
+/**
+ * A bot is working on an answer in a thread (BOT-13, D113 point 4), sent to the people of the channel
+ * with a socket open, never to a bot. Never stored or pushed and makes nothing unread. Show it for 10
+ * seconds unless it comes again; OFF, or a new message from the bot in the thread, clears it.
+ *
+ * @generated from message natsumi.v1.BotWorking
+ */
+export type BotWorking = Message<"natsumi.v1.BotWorking"> & {
+  /**
+   * @generated from field: string conversation_id = 1;
+   */
+  conversationId: string;
+
+  /**
+   * @generated from field: int64 thread_root_seq = 2;
+   */
+  threadRootSeq: bigint;
+
+  /**
+   * @generated from field: string bot_user_id = 3;
+   */
+  botUserId: string;
+
+  /**
+   * @generated from field: natsumi.v1.BotWorkingState state = 4;
+   */
+  state: BotWorkingState;
+};
+
+/**
+ * Describes the message natsumi.v1.BotWorking.
+ * Use `create(BotWorkingSchema)` to create a new message.
+ */
+export const BotWorkingSchema: GenMessage<BotWorking> = /*@__PURE__*/
+  messageDesc(file_natsumi_v1_realtime, 1);
 
 /**
  * A group's call opened, closed, or someone joined or left it (CALL-12, D109). Sent only to the
@@ -139,7 +183,7 @@ export type GroupCallChanged = Message<"natsumi.v1.GroupCallChanged"> & {
  * Use `create(GroupCallChangedSchema)` to create a new message.
  */
 export const GroupCallChangedSchema: GenMessage<GroupCallChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 1);
+  messageDesc(file_natsumi_v1_realtime, 2);
 
 /**
  * A hint that read receipts the recipient may see have changed (MSG-15, D74). It names no reader and
@@ -162,7 +206,7 @@ export type ReadReceiptsChanged = Message<"natsumi.v1.ReadReceiptsChanged"> & {
  * Use `create(ReadReceiptsChangedSchema)` to create a new message.
  */
 export const ReadReceiptsChangedSchema: GenMessage<ReadReceiptsChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 2);
+  messageDesc(file_natsumi_v1_realtime, 3);
 
 /**
  * The recipient's open workspace invitations changed: a new one, a revoked one, or their own answer
@@ -179,7 +223,7 @@ export type InvitesChanged = Message<"natsumi.v1.InvitesChanged"> & {
  * Use `create(InvitesChangedSchema)` to create a new message.
  */
 export const InvitesChangedSchema: GenMessage<InvitesChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 3);
+  messageDesc(file_natsumi_v1_realtime, 4);
 
 /**
  * The recipient's contact list changed: a request for them, an acceptance, or their own change from
@@ -196,7 +240,7 @@ export type ContactsChanged = Message<"natsumi.v1.ContactsChanged"> & {
  * Use `create(ContactsChangedSchema)` to create a new message.
  */
 export const ContactsChangedSchema: GenMessage<ContactsChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 4);
+  messageDesc(file_natsumi_v1_realtime, 5);
 
 /**
  * A Commit added one of this user's devices to an MLS conversation; its apps call
@@ -216,7 +260,7 @@ export type WelcomeAvailable = Message<"natsumi.v1.WelcomeAvailable"> & {
  * Use `create(WelcomeAvailableSchema)` to create a new message.
  */
 export const WelcomeAvailableSchema: GenMessage<WelcomeAvailable> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 5);
+  messageDesc(file_natsumi_v1_realtime, 6);
 
 /**
  * One of this user's devices is running out of key packages; that app uploads more (E2EE-07).
@@ -235,7 +279,7 @@ export type KeyPackagesLow = Message<"natsumi.v1.KeyPackagesLow"> & {
  * Use `create(KeyPackagesLowSchema)` to create a new message.
  */
 export const KeyPackagesLowSchema: GenMessage<KeyPackagesLow> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 6);
+  messageDesc(file_natsumi_v1_realtime, 7);
 
 /**
  * One of this user's apps was approved, removed or expired (DEV-07). Only the ID; clients call
@@ -266,7 +310,7 @@ export type DevicesChanged = Message<"natsumi.v1.DevicesChanged"> & {
  * Use `create(DevicesChangedSchema)` to create a new message.
  */
 export const DevicesChangedSchema: GenMessage<DevicesChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 7);
+  messageDesc(file_natsumi_v1_realtime, 8);
 
 /**
  * Someone who shares a workspace with the recipient changed their name, title or time zone (PROF-02).
@@ -285,7 +329,7 @@ export type UserChanged = Message<"natsumi.v1.UserChanged"> & {
  * Use `create(UserChangedSchema)` to create a new message.
  */
 export const UserChangedSchema: GenMessage<UserChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 8);
+  messageDesc(file_natsumi_v1_realtime, 9);
 
 /**
  * @generated from message natsumi.v1.Hello
@@ -302,7 +346,7 @@ export type Hello = Message<"natsumi.v1.Hello"> & {
  * Use `create(HelloSchema)` to create a new message.
  */
 export const HelloSchema: GenMessage<Hello> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 9);
+  messageDesc(file_natsumi_v1_realtime, 10);
 
 /**
  * @generated from message natsumi.v1.MessageAppended
@@ -324,7 +368,7 @@ export type MessageAppended = Message<"natsumi.v1.MessageAppended"> & {
  * Use `create(MessageAppendedSchema)` to create a new message.
  */
 export const MessageAppendedSchema: GenMessage<MessageAppended> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 10);
+  messageDesc(file_natsumi_v1_realtime, 11);
 
 /**
  * The conversation's name, topic or membership changed, or the recipient just left it: list
@@ -344,7 +388,7 @@ export type ConversationChanged = Message<"natsumi.v1.ConversationChanged"> & {
  * Use `create(ConversationChangedSchema)` to create a new message.
  */
 export const ConversationChangedSchema: GenMessage<ConversationChanged> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 11);
+  messageDesc(file_natsumi_v1_realtime, 12);
 
 /**
  * The inbox changed: a new notification for this user, or some were marked read elsewhere (empty
@@ -364,7 +408,7 @@ export type NotificationAdded = Message<"natsumi.v1.NotificationAdded"> & {
  * Use `create(NotificationAddedSchema)` to create a new message.
  */
 export const NotificationAddedSchema: GenMessage<NotificationAdded> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 12);
+  messageDesc(file_natsumi_v1_realtime, 13);
 
 /**
  * This user read a conversation up to read_seq on another tab or device (MSG-11).
@@ -388,7 +432,7 @@ export type ReadMoved = Message<"natsumi.v1.ReadMoved"> & {
  * Use `create(ReadMovedSchema)` to create a new message.
  */
 export const ReadMovedSchema: GenMessage<ReadMoved> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_realtime, 13);
+  messageDesc(file_natsumi_v1_realtime, 14);
 
 /**
  * @generated from enum natsumi.v1.DeviceChange

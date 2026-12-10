@@ -6,7 +6,7 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { BotAccessLevel } from "./common_pb";
+import type { BotAccessLevel, BotWorkingState } from "./common_pb";
 import { file_natsumi_v1_common } from "./common_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file natsumi/v1/bot.proto.
  */
 export const file_natsumi_v1_bot: GenFile = /*@__PURE__*/
-  fileDesc("ChRuYXRzdW1pL3YxL2JvdC5wcm90bxIKbmF0c3VtaS52MSJlCgpCb3RDaGFubmVsEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKDGFjY2Vzc19sZXZlbBgDIAEoDjIaLm5hdHN1bWkudjEuQm90QWNjZXNzTGV2ZWwioQIKA0JvdBIKCgJpZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIaChJjcmVhdGVkX2J5X3VzZXJfaWQYBSABKAkSFwoPY3JlYXRlZF9ieV9uYW1lGAYgASgJEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2VuYWJsZWQYCCABKAgSGgoSdG9rZW5fbGFzdF91c2VkX29uGAkgASgJEigKCGNoYW5uZWxzGAogAygLMhYubmF0c3VtaS52MS5Cb3RDaGFubmVsEhkKEWNyZWF0ZWRfYnlfZm9ybWVyGAsgASgIIicKD0xpc3RCb3RzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRAoQTGlzdEJvdHNSZXNwb25zZRIRCglhdmFpbGFibGUYASABKAgSHQoEYm90cxgCIAMoCzIPLm5hdHN1bWkudjEuQm90IksKEENyZWF0ZUJvdFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkiQAoRQ3JlYXRlQm90UmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QSDQoFdG9rZW4YAiABKAkiRQoQVXBkYXRlQm90UmVxdWVzdBIOCgZib3RfaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCSIxChFVcGRhdGVCb3RSZXNwb25zZRIcCgNib3QYASABKAsyDy5uYXRzdW1pLnYxLkJvdCI3ChRTZXRCb3RFbmFibGVkUmVxdWVzdBIOCgZib3RfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCI1ChVTZXRCb3RFbmFibGVkUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QiJwoVUm90YXRlQm90VG9rZW5SZXF1ZXN0Eg4KBmJvdF9pZBgBIAEoCSInChZSb3RhdGVCb3RUb2tlblJlc3BvbnNlEg0KBXRva2VuGAEgASgJIiIKEERlbGV0ZUJvdFJlcXVlc3QSDgoGYm90X2lkGAEgASgJIhMKEURlbGV0ZUJvdFJlc3BvbnNlInEKFFNldEJvdENoYW5uZWxSZXF1ZXN0Eg4KBmJvdF9pZBgBIAEoCRIXCg9jb252ZXJzYXRpb25faWQYAiABKAkSMAoMYWNjZXNzX2xldmVsGAMgASgOMhoubmF0c3VtaS52MS5Cb3RBY2Nlc3NMZXZlbCI1ChVTZXRCb3RDaGFubmVsUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QiQgoXUmVtb3ZlQm90Q2hhbm5lbFJlcXVlc3QSDgoGYm90X2lkGAEgASgJEhcKD2NvbnZlcnNhdGlvbl9pZBgCIAEoCSI4ChhSZW1vdmVCb3RDaGFubmVsUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QiFwoVTGlzdE15Q2hhbm5lbHNSZXF1ZXN0IncKCU15Q2hhbm5lbBIXCg9jb252ZXJzYXRpb25faWQYASABKAkSDAoEbmFtZRgCIAEoCRIwCgxhY2Nlc3NfbGV2ZWwYAyABKA4yGi5uYXRzdW1pLnYxLkJvdEFjY2Vzc0xldmVsEhEKCWFkZGVkX3NlcRgEIAEoAyJsChZMaXN0TXlDaGFubmVsc1Jlc3BvbnNlEhMKC2JvdF91c2VyX2lkGAEgASgJEhQKDHdvcmtzcGFjZV9pZBgCIAEoCRInCghjaGFubmVscxgDIAMoCzIVLm5hdHN1bWkudjEuTXlDaGFubmVsIjMKGExpc3RDaGFubmVsUGVvcGxlUmVxdWVzdBIXCg9jb252ZXJzYXRpb25faWQYASABKAkiLgoNQ2hhbm5lbFBlcnNvbhIPCgd1c2VyX2lkGAEgASgJEgwKBG5hbWUYAiABKAkiRgoZTGlzdENoYW5uZWxQZW9wbGVSZXNwb25zZRIpCgZwZW9wbGUYASADKAsyGS5uYXRzdW1pLnYxLkNoYW5uZWxQZXJzb24ymgUKD0JvdEFkbWluU2VydmljZRJFCghMaXN0Qm90cxIbLm5hdHN1bWkudjEuTGlzdEJvdHNSZXF1ZXN0GhwubmF0c3VtaS52MS5MaXN0Qm90c1Jlc3BvbnNlEkgKCUNyZWF0ZUJvdBIcLm5hdHN1bWkudjEuQ3JlYXRlQm90UmVxdWVzdBodLm5hdHN1bWkudjEuQ3JlYXRlQm90UmVzcG9uc2USSAoJVXBkYXRlQm90EhwubmF0c3VtaS52MS5VcGRhdGVCb3RSZXF1ZXN0Gh0ubmF0c3VtaS52MS5VcGRhdGVCb3RSZXNwb25zZRJUCg1TZXRCb3RFbmFibGVkEiAubmF0c3VtaS52MS5TZXRCb3RFbmFibGVkUmVxdWVzdBohLm5hdHN1bWkudjEuU2V0Qm90RW5hYmxlZFJlc3BvbnNlElcKDlJvdGF0ZUJvdFRva2VuEiEubmF0c3VtaS52MS5Sb3RhdGVCb3RUb2tlblJlcXVlc3QaIi5uYXRzdW1pLnYxLlJvdGF0ZUJvdFRva2VuUmVzcG9uc2USSAoJRGVsZXRlQm90EhwubmF0c3VtaS52MS5EZWxldGVCb3RSZXF1ZXN0Gh0ubmF0c3VtaS52MS5EZWxldGVCb3RSZXNwb25zZRJUCg1TZXRCb3RDaGFubmVsEiAubmF0c3VtaS52MS5TZXRCb3RDaGFubmVsUmVxdWVzdBohLm5hdHN1bWkudjEuU2V0Qm90Q2hhbm5lbFJlc3BvbnNlEl0KEFJlbW92ZUJvdENoYW5uZWwSIy5uYXRzdW1pLnYxLlJlbW92ZUJvdENoYW5uZWxSZXF1ZXN0GiQubmF0c3VtaS52MS5SZW1vdmVCb3RDaGFubmVsUmVzcG9uc2UyxwEKCkJvdFNlcnZpY2USVwoOTGlzdE15Q2hhbm5lbHMSIS5uYXRzdW1pLnYxLkxpc3RNeUNoYW5uZWxzUmVxdWVzdBoiLm5hdHN1bWkudjEuTGlzdE15Q2hhbm5lbHNSZXNwb25zZRJgChFMaXN0Q2hhbm5lbFBlb3BsZRIkLm5hdHN1bWkudjEuTGlzdENoYW5uZWxQZW9wbGVSZXF1ZXN0GiUubmF0c3VtaS52MS5MaXN0Q2hhbm5lbFBlb3BsZVJlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp, file_natsumi_v1_common]);
+  fileDesc("ChRuYXRzdW1pL3YxL2JvdC5wcm90bxIKbmF0c3VtaS52MSJlCgpCb3RDaGFubmVsEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKDGFjY2Vzc19sZXZlbBgDIAEoDjIaLm5hdHN1bWkudjEuQm90QWNjZXNzTGV2ZWwioQIKA0JvdBIKCgJpZBgBIAEoCRIUCgx3b3Jrc3BhY2VfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgtkZXNjcmlwdGlvbhgEIAEoCRIaChJjcmVhdGVkX2J5X3VzZXJfaWQYBSABKAkSFwoPY3JlYXRlZF9ieV9uYW1lGAYgASgJEi4KCmNyZWF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB2VuYWJsZWQYCCABKAgSGgoSdG9rZW5fbGFzdF91c2VkX29uGAkgASgJEigKCGNoYW5uZWxzGAogAygLMhYubmF0c3VtaS52MS5Cb3RDaGFubmVsEhkKEWNyZWF0ZWRfYnlfZm9ybWVyGAsgASgIIicKD0xpc3RCb3RzUmVxdWVzdBIUCgx3b3Jrc3BhY2VfaWQYASABKAkiRAoQTGlzdEJvdHNSZXNwb25zZRIRCglhdmFpbGFibGUYASABKAgSHQoEYm90cxgCIAMoCzIPLm5hdHN1bWkudjEuQm90IksKEENyZWF0ZUJvdFJlcXVlc3QSFAoMd29ya3NwYWNlX2lkGAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkiQAoRQ3JlYXRlQm90UmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QSDQoFdG9rZW4YAiABKAkiRQoQVXBkYXRlQm90UmVxdWVzdBIOCgZib3RfaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCSIxChFVcGRhdGVCb3RSZXNwb25zZRIcCgNib3QYASABKAsyDy5uYXRzdW1pLnYxLkJvdCI3ChRTZXRCb3RFbmFibGVkUmVxdWVzdBIOCgZib3RfaWQYASABKAkSDwoHZW5hYmxlZBgCIAEoCCI1ChVTZXRCb3RFbmFibGVkUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QiJwoVUm90YXRlQm90VG9rZW5SZXF1ZXN0Eg4KBmJvdF9pZBgBIAEoCSInChZSb3RhdGVCb3RUb2tlblJlc3BvbnNlEg0KBXRva2VuGAEgASgJIiIKEERlbGV0ZUJvdFJlcXVlc3QSDgoGYm90X2lkGAEgASgJIhMKEURlbGV0ZUJvdFJlc3BvbnNlInEKFFNldEJvdENoYW5uZWxSZXF1ZXN0Eg4KBmJvdF9pZBgBIAEoCRIXCg9jb252ZXJzYXRpb25faWQYAiABKAkSMAoMYWNjZXNzX2xldmVsGAMgASgOMhoubmF0c3VtaS52MS5Cb3RBY2Nlc3NMZXZlbCI1ChVTZXRCb3RDaGFubmVsUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QiQgoXUmVtb3ZlQm90Q2hhbm5lbFJlcXVlc3QSDgoGYm90X2lkGAEgASgJEhcKD2NvbnZlcnNhdGlvbl9pZBgCIAEoCSI4ChhSZW1vdmVCb3RDaGFubmVsUmVzcG9uc2USHAoDYm90GAEgASgLMg8ubmF0c3VtaS52MS5Cb3QicQoRU2V0V29ya2luZ1JlcXVlc3QSFwoPY29udmVyc2F0aW9uX2lkGAEgASgJEhcKD3RocmVhZF9yb290X3NlcRgCIAEoAxIqCgVzdGF0ZRgDIAEoDjIbLm5hdHN1bWkudjEuQm90V29ya2luZ1N0YXRlIhQKElNldFdvcmtpbmdSZXNwb25zZSIXChVMaXN0TXlDaGFubmVsc1JlcXVlc3QidwoJTXlDaGFubmVsEhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEjAKDGFjY2Vzc19sZXZlbBgDIAEoDjIaLm5hdHN1bWkudjEuQm90QWNjZXNzTGV2ZWwSEQoJYWRkZWRfc2VxGAQgASgDImwKFkxpc3RNeUNoYW5uZWxzUmVzcG9uc2USEwoLYm90X3VzZXJfaWQYASABKAkSFAoMd29ya3NwYWNlX2lkGAIgASgJEicKCGNoYW5uZWxzGAMgAygLMhUubmF0c3VtaS52MS5NeUNoYW5uZWwiMwoYTGlzdENoYW5uZWxQZW9wbGVSZXF1ZXN0EhcKD2NvbnZlcnNhdGlvbl9pZBgBIAEoCSIuCg1DaGFubmVsUGVyc29uEg8KB3VzZXJfaWQYASABKAkSDAoEbmFtZRgCIAEoCSJGChlMaXN0Q2hhbm5lbFBlb3BsZVJlc3BvbnNlEikKBnBlb3BsZRgBIAMoCzIZLm5hdHN1bWkudjEuQ2hhbm5lbFBlcnNvbjKaBQoPQm90QWRtaW5TZXJ2aWNlEkUKCExpc3RCb3RzEhsubmF0c3VtaS52MS5MaXN0Qm90c1JlcXVlc3QaHC5uYXRzdW1pLnYxLkxpc3RCb3RzUmVzcG9uc2USSAoJQ3JlYXRlQm90EhwubmF0c3VtaS52MS5DcmVhdGVCb3RSZXF1ZXN0Gh0ubmF0c3VtaS52MS5DcmVhdGVCb3RSZXNwb25zZRJICglVcGRhdGVCb3QSHC5uYXRzdW1pLnYxLlVwZGF0ZUJvdFJlcXVlc3QaHS5uYXRzdW1pLnYxLlVwZGF0ZUJvdFJlc3BvbnNlElQKDVNldEJvdEVuYWJsZWQSIC5uYXRzdW1pLnYxLlNldEJvdEVuYWJsZWRSZXF1ZXN0GiEubmF0c3VtaS52MS5TZXRCb3RFbmFibGVkUmVzcG9uc2USVwoOUm90YXRlQm90VG9rZW4SIS5uYXRzdW1pLnYxLlJvdGF0ZUJvdFRva2VuUmVxdWVzdBoiLm5hdHN1bWkudjEuUm90YXRlQm90VG9rZW5SZXNwb25zZRJICglEZWxldGVCb3QSHC5uYXRzdW1pLnYxLkRlbGV0ZUJvdFJlcXVlc3QaHS5uYXRzdW1pLnYxLkRlbGV0ZUJvdFJlc3BvbnNlElQKDVNldEJvdENoYW5uZWwSIC5uYXRzdW1pLnYxLlNldEJvdENoYW5uZWxSZXF1ZXN0GiEubmF0c3VtaS52MS5TZXRCb3RDaGFubmVsUmVzcG9uc2USXQoQUmVtb3ZlQm90Q2hhbm5lbBIjLm5hdHN1bWkudjEuUmVtb3ZlQm90Q2hhbm5lbFJlcXVlc3QaJC5uYXRzdW1pLnYxLlJlbW92ZUJvdENoYW5uZWxSZXNwb25zZTKUAgoKQm90U2VydmljZRJXCg5MaXN0TXlDaGFubmVscxIhLm5hdHN1bWkudjEuTGlzdE15Q2hhbm5lbHNSZXF1ZXN0GiIubmF0c3VtaS52MS5MaXN0TXlDaGFubmVsc1Jlc3BvbnNlEmAKEUxpc3RDaGFubmVsUGVvcGxlEiQubmF0c3VtaS52MS5MaXN0Q2hhbm5lbFBlb3BsZVJlcXVlc3QaJS5uYXRzdW1pLnYxLkxpc3RDaGFubmVsUGVvcGxlUmVzcG9uc2USSwoKU2V0V29ya2luZxIdLm5hdHN1bWkudjEuU2V0V29ya2luZ1JlcXVlc3QaHi5uYXRzdW1pLnYxLlNldFdvcmtpbmdSZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_timestamp, file_natsumi_v1_common]);
 
 /**
  * @generated from message natsumi.v1.BotChannel
@@ -448,6 +448,48 @@ export const RemoveBotChannelResponseSchema: GenMessage<RemoveBotChannelResponse
   messageDesc(file_natsumi_v1_bot, 17);
 
 /**
+ * @generated from message natsumi.v1.SetWorkingRequest
+ */
+export type SetWorkingRequest = Message<"natsumi.v1.SetWorkingRequest"> & {
+  /**
+   * @generated from field: string conversation_id = 1;
+   */
+  conversationId: string;
+
+  /**
+   * The thread's first message.
+   *
+   * @generated from field: int64 thread_root_seq = 2;
+   */
+  threadRootSeq: bigint;
+
+  /**
+   * @generated from field: natsumi.v1.BotWorkingState state = 3;
+   */
+  state: BotWorkingState;
+};
+
+/**
+ * Describes the message natsumi.v1.SetWorkingRequest.
+ * Use `create(SetWorkingRequestSchema)` to create a new message.
+ */
+export const SetWorkingRequestSchema: GenMessage<SetWorkingRequest> = /*@__PURE__*/
+  messageDesc(file_natsumi_v1_bot, 18);
+
+/**
+ * @generated from message natsumi.v1.SetWorkingResponse
+ */
+export type SetWorkingResponse = Message<"natsumi.v1.SetWorkingResponse"> & {
+};
+
+/**
+ * Describes the message natsumi.v1.SetWorkingResponse.
+ * Use `create(SetWorkingResponseSchema)` to create a new message.
+ */
+export const SetWorkingResponseSchema: GenMessage<SetWorkingResponse> = /*@__PURE__*/
+  messageDesc(file_natsumi_v1_bot, 19);
+
+/**
  * @generated from message natsumi.v1.ListMyChannelsRequest
  */
 export type ListMyChannelsRequest = Message<"natsumi.v1.ListMyChannelsRequest"> & {
@@ -458,7 +500,7 @@ export type ListMyChannelsRequest = Message<"natsumi.v1.ListMyChannelsRequest"> 
  * Use `create(ListMyChannelsRequestSchema)` to create a new message.
  */
 export const ListMyChannelsRequestSchema: GenMessage<ListMyChannelsRequest> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 18);
+  messageDesc(file_natsumi_v1_bot, 20);
 
 /**
  * @generated from message natsumi.v1.MyChannel
@@ -493,7 +535,7 @@ export type MyChannel = Message<"natsumi.v1.MyChannel"> & {
  * Use `create(MyChannelSchema)` to create a new message.
  */
 export const MyChannelSchema: GenMessage<MyChannel> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 19);
+  messageDesc(file_natsumi_v1_bot, 21);
 
 /**
  * @generated from message natsumi.v1.ListMyChannelsResponse
@@ -520,7 +562,7 @@ export type ListMyChannelsResponse = Message<"natsumi.v1.ListMyChannelsResponse"
  * Use `create(ListMyChannelsResponseSchema)` to create a new message.
  */
 export const ListMyChannelsResponseSchema: GenMessage<ListMyChannelsResponse> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 20);
+  messageDesc(file_natsumi_v1_bot, 22);
 
 /**
  * @generated from message natsumi.v1.ListChannelPeopleRequest
@@ -537,7 +579,7 @@ export type ListChannelPeopleRequest = Message<"natsumi.v1.ListChannelPeopleRequ
  * Use `create(ListChannelPeopleRequestSchema)` to create a new message.
  */
 export const ListChannelPeopleRequestSchema: GenMessage<ListChannelPeopleRequest> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 21);
+  messageDesc(file_natsumi_v1_bot, 23);
 
 /**
  * @generated from message natsumi.v1.ChannelPerson
@@ -559,7 +601,7 @@ export type ChannelPerson = Message<"natsumi.v1.ChannelPerson"> & {
  * Use `create(ChannelPersonSchema)` to create a new message.
  */
 export const ChannelPersonSchema: GenMessage<ChannelPerson> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 22);
+  messageDesc(file_natsumi_v1_bot, 24);
 
 /**
  * @generated from message natsumi.v1.ListChannelPeopleResponse
@@ -576,7 +618,7 @@ export type ListChannelPeopleResponse = Message<"natsumi.v1.ListChannelPeopleRes
  * Use `create(ListChannelPeopleResponseSchema)` to create a new message.
  */
 export const ListChannelPeopleResponseSchema: GenMessage<ListChannelPeopleResponse> = /*@__PURE__*/
-  messageDesc(file_natsumi_v1_bot, 23);
+  messageDesc(file_natsumi_v1_bot, 25);
 
 /**
  * Bots (D112, docs/bots.md): accounts a program runs, made and managed by a workspace's owners and
@@ -693,6 +735,19 @@ export const BotService: GenService<{
     methodKind: "unary";
     input: typeof ListChannelPeopleRequestSchema;
     output: typeof ListChannelPeopleResponseSchema;
+  },
+  /**
+   * Shows the channel's people that the bot is working on an answer in a thread where it could post a
+   * reply (BOT-13, D113). Kept nowhere: the apps drop it after 10 seconds unless it comes again, and a
+   * message from the bot in that thread clears it. At most once per 3 seconds per thread, and only
+   * within 2 minutes of the thread's newest message; past that, ResourceExhausted or FailedPrecondition.
+   *
+   * @generated from rpc natsumi.v1.BotService.SetWorking
+   */
+  setWorking: {
+    methodKind: "unary";
+    input: typeof SetWorkingRequestSchema;
+    output: typeof SetWorkingResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_natsumi_v1_bot, 1);
