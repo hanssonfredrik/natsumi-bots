@@ -34,6 +34,12 @@ export interface BotMessage {
    * can follow up without naming the bot again. Always false at the top level.
    */
   inMyThread: boolean;
+  /**
+   * A chat one person started with the bot (BOT-14, D114), not a channel: everything there is for the
+   * bot, so an adapter treats it as a direct chat that needs no mention. The client answers at the top
+   * level of the chat. `channelName` is then empty. Server-encrypted, like a channel; never end-to-end.
+   */
+  direct: boolean;
 }
 
 /** What the bot shows it is doing in a thread (`BotClient.working`). */
@@ -79,6 +85,8 @@ interface Channel {
   name: string;
   /** "Reads messages that mention it": the server sends only replies in its threads (BOT-06, BOT-12). */
   mentionsOnly: boolean;
+  /** A person's chat with the bot (D114): it answers at the top level. */
+  direct: boolean;
   /** Threads by root seq: whether the bot takes part, as far as it knows; the oldest go first. */
   threads: Map<bigint, boolean>;
   cursor: bigint;
@@ -220,6 +228,7 @@ export class BotClient {
       const mentionsOnly = c.accessLevel === BotAccessLevel.MENTIONS;
       if (known) {
         known.name = c.name;
+        known.direct = c.direct;
         if (known.mentionsOnly !== mentionsOnly) known.threads.clear();
         known.mentionsOnly = mentionsOnly;
         continue;
@@ -236,6 +245,7 @@ export class BotClient {
       this.#channels.set(c.conversationId, {
         name: c.name,
         mentionsOnly,
+        direct: c.direct,
         threads: new Map(),
         cursor,
         running: null,
@@ -363,6 +373,7 @@ export class BotClient {
           text: m.content.value,
           mentionsMe,
           inMyThread,
+          direct: ch.direct,
         };
         let answer: string | null | undefined | void;
         try {
@@ -372,9 +383,12 @@ export class BotClient {
           continue;
         }
         if (!answer || !answer.trim()) continue;
-        // A failed answer is dropped, not retried, and never taken for the bot leaving the channel.
+        // A failed answer is dropped, not retried, and never taken for the bot leaving the channel. In a
+        // channel it goes in the message's thread; in a person's chat with the bot it stays where the
+        // message is, at the top level as a rule (D114 point 4: one running conversation).
         try {
-          await this.post(conversationId, answer, message.threadRootSeq ?? message.seq);
+          const where = ch.direct ? message.threadRootSeq : (message.threadRootSeq ?? message.seq);
+          await this.post(conversationId, answer, where);
         } catch {
           this.#log('Posting an answer failed; going on with the next message.');
         }

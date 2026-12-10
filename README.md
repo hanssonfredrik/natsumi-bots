@@ -50,13 +50,17 @@ This works at both reading levels. At **Reads every message** the bot still answ
 
 If people talk to each other in the bot's thread, each reply gets an answer. In channels where that is a problem, turn follow-ups off with `threadFollowUps: false`; the bot then answers only when mentioned.
 
+## Chats with the bot
+
+If a workspace admin opens the bot for chats, a member can start a chat with it from its profile. Each chat is one person and the bot. The agent gets every message there without a mention, as a direct chat. Each chat is its own agent session, so one person's chat never becomes context for another's. It answers at the top level, or in the thread when the person wrote in one. Anyone who can chat with the bot can try to instruct your agent, so the warnings above apply to every member of the workspace. Chats are encrypted on Natsumi's servers, not end-to-end.
+
 ## "Working…" while the agent answers
 
 While the agent works on an answer, the thread shows "Helper is working…" to the channel's people. The plugin uses OpenClaw's typing indicator for this and repeats it every 5 seconds; Natsumi stops showing it 10 seconds after the last repeat, when the answer arrives, or after 2 minutes. OpenClaw's `typingMode` decides when it starts, and `typingMode: "never"` turns it off.
 
 ## What the agent can and cannot see
 
-- It sees only what the bot's access level allows, from the moment the bot was added or its level last changed. Nothing in private groups or direct messages.
+- It sees only what the bot's access level allows, from the moment the bot was added or its level last changed. Nothing in private groups or direct messages between people, which are end-to-end encrypted; only the chats people start with the bot.
 - It sees text only, with mentions written as `<@id>`. File names and contents never reach it.
 - With each message it also gets the author's name and user id and the channel's name and id. OpenClaw keeps these in its session history and may send them to the model.
 - It never sees another bot's messages, so two bots cannot answer each other.

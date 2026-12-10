@@ -1,6 +1,7 @@
 // Natsumi as an OpenClaw channel (BOT-11, D112). The bot client keeps the connection and reads what the
 // server lets the bot read; this hands each message that should get an answer to OpenClaw's agent, with
-// one agent session per thread, and posts the answer in that thread.
+// one agent session per thread, and posts the answer in that thread. A person's chat with the bot
+// (BOT-14, D114) is a direct chat: one session, every message answered, the answer at the top level.
 import { BotClient, type BotClientOptions, type BotMessage } from '../bot-client/src';
 import type { ChannelPlugin, OpenClawConfig, PluginRuntime } from 'openclaw/plugin-sdk/channel-core';
 
@@ -84,10 +85,12 @@ export function createNatsumiPlugin(
         wasMentioned: m.mentionsMe,
         implicitMentionKinds: m.inMyThread ? followUps : [],
       },
-      // Natsumi channels are group conversations; text commands are not offered to channel members.
+      // Natsumi channels are group conversations; a person's chat with the bot (BOT-14, D114) is a direct
+      // chat, where every message is for the bot and no mention is needed. Text commands are offered in
+      // neither.
       policy: {
-        isGroup: true,
-        requireMention: account.requireMention,
+        isGroup: !m.direct,
+        requireMention: m.direct ? false : account.requireMention,
         allowedImplicitMentionKinds: followUps,
         allowTextCommands: false,
         hasControlCommand: false,
@@ -96,14 +99,25 @@ export function createNatsumiPlugin(
     });
     if (decision.shouldSkip) return;
 
+    // In a channel the answer goes in the message's thread; in a direct chat at the top level, one running
+    // conversation (D114 point 4), so a message there in a thread is answered in that thread only.
     const root = (m.threadRootSeq ?? m.seq).toString();
-    // One agent session per thread, under the channel, so bindings on the channel still match.
+    const answerIn = m.direct ? m.threadRootSeq : BigInt(root);
+    // One agent session per thread, under the channel, so bindings on the channel still match. A direct
+    // chat is one session: the chat is the person's one conversation with the bot.
     const route = rt.channel.routing.resolveAgentRoute({
       cfg,
       channel: CHANNEL_ID,
       accountId: account.accountId,
-      peer: { kind: 'channel', id: `${m.conversationId}:${root}` },
-      parentPeer: { kind: 'channel', id: m.conversationId },
+      // A chat is routed as a peer of its own, never as an OpenClaw direct peer: OpenClaw may put every
+      // direct peer in one shared session (its `dmScope`), and one person's chat must never become
+      // context for another's (security review of BOT-14).
+      ...(m.direct
+        ? { peer: { kind: 'channel' as const, id: `chat:${m.conversationId}` } }
+        : {
+            peer: { kind: 'channel' as const, id: `${m.conversationId}:${root}` },
+            parentPeer: { kind: 'channel' as const, id: m.conversationId },
+          }),
     });
     const text = textForAgent(m, client.botId);
     const ctxPayload = rt.channel.inbound.buildContext({
@@ -112,19 +126,18 @@ export function createNatsumiPlugin(
       messageId: m.seq.toString(),
       from: `${CHANNEL_ID}:${m.authorId}`,
       sender: { id: m.authorId, name: m.authorName, isBot: false },
-      conversation: {
-        kind: 'channel',
-        id: m.conversationId,
-        label: m.channelName,
-        threadId: root,
-      },
+      conversation: m.direct
+        ? { kind: 'direct', id: m.conversationId, label: m.authorName }
+        : { kind: 'channel', id: m.conversationId, label: m.channelName, threadId: root },
       route: { agentId: route.agentId, accountId: account.accountId, routeSessionKey: route.sessionKey },
-      reply: {
-        to: m.conversationId,
-        replyToId: m.seq.toString(),
-        messageThreadId: root,
-        sourceReplyDeliveryMode: 'thread',
-      },
+      reply: m.direct
+        ? { to: m.conversationId, replyToId: m.seq.toString(), sourceReplyDeliveryMode: 'direct' }
+        : {
+            to: m.conversationId,
+            replyToId: m.seq.toString(),
+            messageThreadId: root,
+            sourceReplyDeliveryMode: 'thread',
+          },
       message: { rawBody: m.text, body: text, bodyForAgent: text, inboundEventKind: 'user_request' },
       access: {
         mentions: {
@@ -144,23 +157,31 @@ export function createNatsumiPlugin(
       // "Helper is working…" in the thread while the agent runs (BOT-13). OpenClaw repeats start every
       // 5 seconds, within the server's one call per 3 seconds, and gives up after the server's 2 minutes.
       // A refused or failed call only means no indicator: never logged, never an error for the person.
-      replyPipeline: {
-        typing: {
-          start: () => client.working(m.conversationId, BigInt(root), 'working'),
-          stop: () => client.working(m.conversationId, BigInt(root), 'off'),
-          onStartError: () => {},
-          onStopError: () => {},
-          keepaliveIntervalMs: 5_000,
-          maxDurationMs: 120_000,
-        },
-      },
+      // The indicator belongs to a thread, so an answer at the top level of a direct chat goes without one.
+      replyPipeline:
+        answerIn === null
+          ? {}
+          : {
+              typing: {
+                start: () => client.working(m.conversationId, answerIn, 'working'),
+                stop: () => client.working(m.conversationId, answerIn, 'off'),
+                onStartError: () => {},
+                onStopError: () => {},
+                keepaliveIntervalMs: 5_000,
+                maxDurationMs: 120_000,
+              },
+            },
       delivery: {
         // Text only: a bot posts no files (BOT-06).
         deliver: async (payload) => {
           const answer = payload.text?.trim();
           if (!answer) return;
-          const seq = await client.post(m.conversationId, answer, BigInt(root));
-          return { messageIds: [seq.toString()], threadId: root, visibleReplySent: true };
+          const seq = await client.post(m.conversationId, answer, answerIn);
+          return {
+            messageIds: [seq.toString()],
+            ...(answerIn === null ? {} : { threadId: answerIn.toString() }),
+            visibleReplySent: true,
+          };
         },
       },
     });
@@ -173,10 +194,10 @@ export function createNatsumiPlugin(
       label: 'Natsumi',
       selectionLabel: 'Natsumi (bot)',
       docsPath: '/channels/natsumi',
-      blurb: "Answers mentions in Natsumi channels, in the message's thread.",
+      blurb: "Answers mentions in Natsumi channels, in the message's thread, and people's chats with the bot.",
       markdownCapable: true,
     },
-    capabilities: { chatTypes: ['channel', 'thread'], threads: true, reply: true, media: false },
+    capabilities: { chatTypes: ['channel', 'thread', 'direct'], threads: true, reply: true, media: false },
     config: {
       listAccountIds: () => [DEFAULT_ACCOUNT_ID],
       resolveAccount: (cfg, accountId) => resolveAccount(cfg, accountId),
