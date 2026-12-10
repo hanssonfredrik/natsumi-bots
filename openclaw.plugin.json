@@ -1,0 +1,29 @@
+{
+  "id": "natsumi",
+  "name": "Natsumi",
+  "description": "Natsumi as a channel: the agent answers mentions in Natsumi channels, in the message's thread.",
+  "channels": ["natsumi"],
+  "configSchema": { "type": "object", "additionalProperties": false },
+  "channelConfigs": {
+    "natsumi": {
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": { "type": "boolean" },
+          "apiUrl": { "type": "string", "description": "The Natsumi API, e.g. https://app.natsumiapp.eu/api" },
+          "token": { "type": "string", "description": "The bot's token from the Bots page. Or set NATSUMI_BOT_TOKEN." },
+          "requireMention": {
+            "type": "boolean",
+            "description": "Answer only messages that mention the bot (default true)."
+          }
+        }
+      },
+      "uiHints": {
+        "apiUrl": { "label": "Natsumi API address" },
+        "token": { "label": "Bot token", "sensitive": true },
+        "requireMention": { "label": "Answer only when mentioned" }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "openclaw/plugin-sdk/channel-core": [
+        "./types/openclaw-channel-core.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "types",
+    "bot-client/src",
+    "bot-client/examples"
+  ]
+}
