@@ -56,7 +56,9 @@ export function textForAgent(m: BotMessage, botId: string): string {
   return m.text.split(`<@${botId}>`).join('').trim();
 }
 
-type ClientFactory = (options: BotClientOptions) => Pick<BotClient, 'start' | 'stop' | 'post' | 'working' | 'botId'>;
+type ClientFactory = (
+  options: BotClientOptions,
+) => Pick<BotClient, 'start' | 'stop' | 'post' | 'working' | 'botId' | 'isDirect'>;
 
 /**
  * The plugin. `runtime` is the host's, set when OpenClaw loads the entry; `makeClient` is the bot client,
@@ -130,8 +132,10 @@ export function createNatsumiPlugin(
         ? { kind: 'direct', id: m.conversationId, label: m.authorName }
         : { kind: 'channel', id: m.conversationId, label: m.channelName, threadId: root },
       route: { agentId: route.agentId, accountId: account.accountId, routeSessionKey: route.sessionKey },
+      // In a chat the answer is a new message, never a reply to the person's message: no replyToId, which
+      // would let OpenClaw thread its answer under that message (D114 point 4, one running conversation).
       reply: m.direct
-        ? { to: m.conversationId, replyToId: m.seq.toString(), sourceReplyDeliveryMode: 'direct' }
+        ? { to: m.conversationId, sourceReplyDeliveryMode: 'direct' }
         : {
             to: m.conversationId,
             replyToId: m.seq.toString(),
@@ -208,11 +212,14 @@ export function createNatsumiPlugin(
       deliveryMode: 'direct',
       // The largest message the server takes (BOT-06).
       textChunkLimit: 40_000,
-      // The agent posting on its own: `to` is a channel id, `threadId` a thread's root seq.
+      // The agent posting on its own: `to` is a channel id, `threadId` a thread's root seq. In a person's
+      // chat with the bot it always posts a new message at the top level, whatever thread OpenClaw names:
+      // OpenClaw may turn a reply into a thread under the person's message (D114 point 4).
       sendText: async (ctx) => {
         const client = running.get(ctx.accountId ?? DEFAULT_ACCOUNT_ID);
         if (!client) throw new Error('The Natsumi channel is not running.');
-        const thread = ctx.threadId != null && /^\d+$/.test(String(ctx.threadId)) ? BigInt(ctx.threadId) : null;
+        const named = ctx.threadId != null && /^\d+$/.test(String(ctx.threadId)) ? BigInt(ctx.threadId) : null;
+        const thread = client.isDirect(ctx.to) ? null : named;
         const seq = await client.post(ctx.to, ctx.text, thread);
         return { channel: CHANNEL_ID, messageId: seq.toString() };
       },

@@ -140,6 +140,11 @@ export class BotClient {
     return this.#botId;
   }
 
+  /** Whether the conversation is a person's chat with the bot (BOT-14, D114), as far as the bot knows. */
+  isDirect(conversationId: string): boolean {
+    return this.#channels.get(conversationId)?.direct ?? false;
+  }
+
   /** Names the bot, learns its channels, starts each at its newest message, and connects. */
   async start(): Promise<void> {
     this.#stopped = false;
