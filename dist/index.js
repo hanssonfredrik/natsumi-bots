@@ -12403,10 +12403,11 @@ function createNatsumiPlugin(runtime2, makeClient = (o) => new BotClient(o)) {
   const running = /* @__PURE__ */ new Map();
   async function handle(rt, cfg, account, client, m) {
     const followUps = account.threadFollowUps ? ["bot_thread_participant"] : [];
+    const mentioned = m.mentionsMe || m.direct;
     const decision = rt.channel.mentions.resolveInboundMentionDecision({
       facts: {
         canDetectMention: true,
-        wasMentioned: m.mentionsMe,
+        wasMentioned: mentioned,
         implicitMentionKinds: m.inMyThread ? followUps : []
       },
       // Natsumi channels are group conversations; a person's chat with the bot (BOT-14, D114) is a direct
@@ -12457,7 +12458,7 @@ function createNatsumiPlugin(runtime2, makeClient = (o) => new BotClient(o)) {
       access: {
         mentions: {
           canDetectMention: true,
-          wasMentioned: m.mentionsMe,
+          wasMentioned: mentioned,
           effectiveWasMentioned: decision.effectiveWasMentioned
         }
       }

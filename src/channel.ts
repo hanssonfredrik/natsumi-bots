@@ -81,10 +81,14 @@ export function createNatsumiPlugin(
     // A follow-up in a thread the bot takes part in counts as a mention, as OpenClaw's Slack channel does,
     // unless `threadFollowUps` is false (BOT-12).
     const followUps = account.threadFollowUps ? (['bot_thread_participant'] as const) : [];
+    // In a person's chat with the bot every message is for the bot, so it counts as a mention. The chat is
+    // routed as a channel peer (below), and OpenClaw's default typing mode for such a session starts typing
+    // at once only for a mentioned message; otherwise "working" would come with the answer and go at once.
+    const mentioned = m.mentionsMe || m.direct;
     const decision = rt.channel.mentions.resolveInboundMentionDecision({
       facts: {
         canDetectMention: true,
-        wasMentioned: m.mentionsMe,
+        wasMentioned: mentioned,
         implicitMentionKinds: m.inMyThread ? followUps : [],
       },
       // Natsumi channels are group conversations; a person's chat with the bot (BOT-14, D114) is a direct
@@ -146,7 +150,7 @@ export function createNatsumiPlugin(
       access: {
         mentions: {
           canDetectMention: true,
-          wasMentioned: m.mentionsMe,
+          wasMentioned: mentioned,
           effectiveWasMentioned: decision.effectiveWasMentioned,
         },
       },
