@@ -12166,9 +12166,10 @@ var BotClient = class {
   }
   /**
    * Shows the channel's people that the bot is working on an answer in a thread (BOT-13): "working",
-   * "searching" or "writing", in Natsumi's words, or "off". The apps drop it after 10 seconds, so call it
-   * again about every 5 while the work goes on; posting in the thread clears it. The server takes one
-   * call per 3 seconds per thread, and none once the thread has been quiet for 2 minutes.
+   * "searching" or "writing", in Natsumi's words, or "off". `threadRootSeq` 0 is the top level of a
+   * person's chat with the bot (`isDirect`, D114 point 9). The apps drop it after 10 seconds, so call it
+   * again about every 5 while the work goes on; posting there clears it. The server takes one call per 3
+   * seconds per thread, and none once the thread has been quiet for 2 minutes.
    */
   async working(conversationId, threadRootSeq, state) {
     await this.#me.setWorking({ conversationId, threadRootSeq, state: WORKING_STATES[state] });
@@ -12471,11 +12472,12 @@ function createNatsumiPlugin(runtime2, makeClient = (o) => new BotClient(o)) {
       // "Helper is working…" in the thread while the agent runs (BOT-13). OpenClaw repeats start every
       // 5 seconds, within the server's one call per 3 seconds, and gives up after the server's 2 minutes.
       // A refused or failed call only means no indicator: never logged, never an error for the person.
-      // The indicator belongs to a thread, so an answer at the top level of a direct chat goes without one.
-      replyPipeline: answerIn === null ? {} : {
+      // At the top level of a direct chat it names thread 0, which Natsumi shows above the message box
+      // (D114 point 9).
+      replyPipeline: {
         typing: {
-          start: () => client.working(m.conversationId, answerIn, "working"),
-          stop: () => client.working(m.conversationId, answerIn, "off"),
+          start: () => client.working(m.conversationId, answerIn ?? 0n, "working"),
+          stop: () => client.working(m.conversationId, answerIn ?? 0n, "off"),
           onStartError: () => {
           },
           onStopError: () => {

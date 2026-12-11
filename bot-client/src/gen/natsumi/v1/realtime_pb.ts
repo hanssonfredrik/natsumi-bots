@@ -142,6 +142,9 @@ export type BotWorking = Message<"natsumi.v1.BotWorking"> & {
   conversationId: string;
 
   /**
+   * 0 is the top level of a person's chat with the bot (D114 point 9): show the line above the message
+   * box, and let the bot's next top-level message clear it.
+   *
    * @generated from field: int64 thread_root_seq = 2;
    */
   threadRootSeq: bigint;

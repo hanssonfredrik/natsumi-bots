@@ -493,7 +493,8 @@ export type SetWorkingRequest = Message<"natsumi.v1.SetWorkingRequest"> & {
   conversationId: string;
 
   /**
-   * The thread's first message.
+   * The thread's first message, or 0 for the top level of a person's chat with the bot (D114 point 9),
+   * where it answers without a thread; 0 anywhere else is NotFound.
    *
    * @generated from field: int64 thread_root_seq = 2;
    */

@@ -56,7 +56,7 @@ If a workspace admin opens the bot for chats, a member can start a chat with it 
 
 ## "Working…" while the agent answers
 
-While the agent works on an answer, the thread shows "Helper is working…" to the channel's people. The plugin uses OpenClaw's typing indicator for this and repeats it every 5 seconds; Natsumi stops showing it 10 seconds after the last repeat, when the answer arrives, or after 2 minutes. OpenClaw's `typingMode` decides when it starts, and `typingMode: "never"` turns it off.
+While the agent works on an answer, the thread shows "Helper is working…" to the channel's people; in a person's chat with the bot, the line shows above the message box. The plugin uses OpenClaw's typing indicator for this and repeats it every 5 seconds; Natsumi stops showing it 10 seconds after the last repeat, when the answer arrives, or after 2 minutes. OpenClaw's `typingMode` decides when it starts, and `typingMode: "never"` turns it off.
 
 ## What the agent can and cannot see
 

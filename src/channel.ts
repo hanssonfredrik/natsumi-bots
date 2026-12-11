@@ -161,20 +161,18 @@ export function createNatsumiPlugin(
       // "Helper is working…" in the thread while the agent runs (BOT-13). OpenClaw repeats start every
       // 5 seconds, within the server's one call per 3 seconds, and gives up after the server's 2 minutes.
       // A refused or failed call only means no indicator: never logged, never an error for the person.
-      // The indicator belongs to a thread, so an answer at the top level of a direct chat goes without one.
-      replyPipeline:
-        answerIn === null
-          ? {}
-          : {
-              typing: {
-                start: () => client.working(m.conversationId, answerIn, 'working'),
-                stop: () => client.working(m.conversationId, answerIn, 'off'),
-                onStartError: () => {},
-                onStopError: () => {},
-                keepaliveIntervalMs: 5_000,
-                maxDurationMs: 120_000,
-              },
-            },
+      // At the top level of a direct chat it names thread 0, which Natsumi shows above the message box
+      // (D114 point 9).
+      replyPipeline: {
+        typing: {
+          start: () => client.working(m.conversationId, answerIn ?? 0n, 'working'),
+          stop: () => client.working(m.conversationId, answerIn ?? 0n, 'off'),
+          onStartError: () => {},
+          onStopError: () => {},
+          keepaliveIntervalMs: 5_000,
+          maxDurationMs: 120_000,
+        },
+      },
       delivery: {
         // Text only: a bot posts no files (BOT-06).
         deliver: async (payload) => {

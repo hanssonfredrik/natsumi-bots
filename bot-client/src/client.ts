@@ -188,9 +188,10 @@ export class BotClient {
 
   /**
    * Shows the channel's people that the bot is working on an answer in a thread (BOT-13): "working",
-   * "searching" or "writing", in Natsumi's words, or "off". The apps drop it after 10 seconds, so call it
-   * again about every 5 while the work goes on; posting in the thread clears it. The server takes one
-   * call per 3 seconds per thread, and none once the thread has been quiet for 2 minutes.
+   * "searching" or "writing", in Natsumi's words, or "off". `threadRootSeq` 0 is the top level of a
+   * person's chat with the bot (`isDirect`, D114 point 9). The apps drop it after 10 seconds, so call it
+   * again about every 5 while the work goes on; posting there clears it. The server takes one call per 3
+   * seconds per thread, and none once the thread has been quiet for 2 minutes.
    */
   async working(conversationId: string, threadRootSeq: bigint, state: WorkingState): Promise<void> {
     await this.#me.setWorking({ conversationId, threadRootSeq, state: WORKING_STATES[state] });
